@@ -1,6 +1,915 @@
-<!-- ===== PWA Meta Tags ===== -->
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#1a1a2e">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="/icon-192.png">
+﻿<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#126b55">
+<meta name="description" content="سامانه صدور فاکتور هگمتان پلاستیک الوند">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>هگمتان پلاستیک الوند</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f3;color:#26382f;font-family:Tahoma,sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{background:linear-gradient(120deg,#104b3e,#168268);color:white;text-align:center;padding:22px;border-bottom:4px solid #c69b48}
+header h1{margin:0 0 7px;font-size:22px}
+header p{margin:0;font-size:12px;color:#d9eee6}
+.container{max-width:1100px;margin:20px auto;padding:0 13px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}
+.tab,.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:bold}
+.tab{background:white;color:#126b55;border:1px solid #dce7e1}
+.tab.active,.btn{background:#126b55;color:white}
+.btn.gold{background:#a8792d}
+.btn.light{background:#e8f1ed;color:#126b55}
+.btn.red{background:#a83c3c;color:white}
+.btn.small{padding:6px 9px;font-size:12px}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.panel{background:white;border:1px solid #dce7e1;border-radius:14px;padding:17px;margin-bottom:15px;box-shadow:0 3px 12px #183e2910}
+h2{font-size:17px;color:#126b55;margin:0 0 15px}
+h3{font-size:14px;color:#126b55}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+label{font-size:12px;color:#63746b;font-weight:bold}
+input,select,textarea{width:100%;padding:10px;border:1px solid #d5e0da;border-radius:8px;background:white;min-width:0}
+input:focus,select:focus,textarea:focus{outline:1px solid #168268}
+textarea{min-height:75px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hidden{display:none!important}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{border:1px solid #dce7e1;padding:8px;text-align:center}
+th{background:#eaf2ee;color:#126b55;font-size:12px}
+td input{padding:7px}
+.money{direction:ltr;text-align:left}
+.totals{max-width:390px;margin:15px 0 0 auto}
+.total-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 5px;border-bottom:1px solid #dce7e1}
+.total-row input{max-width:150px;text-align:left}
+.final{background:#e9f3ee;color:#126b55;font-weight:bold;font-size:17px;border-radius:8px;padding:13px}
+.muted{font-size:11px;color:#819087}
+.logo-preview{width:80px;height:70px;border:1px dashed #a9bbb0;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:11px;color:#819087}
+.logo-preview img{max-width:100%;max-height:100%;object-fit:contain}
+.product-list{display:grid;gap:8px;margin-top:12px}
+.product-card,.history-item{border:1px solid #dce7e1;border-radius:9px;padding:11px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.product-card strong{display:block;color:#126b55}
+.product-card small{color:#78877f}
+.empty{text-align:center;padding:25px;color:#87958d}
+.history-item{margin-bottom:9px}
+.history-item small{display:block;color:#819087;margin-top:5px}
+footer{text-align:center;padding:18px;color:#87958d;font-size:11px}
+.app-icon-preview{width:100px;height:100px;object-fit:contain;border:1px solid #dce7e1;border-radius:15px;padding:5px}
+.modal-backdrop{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:50;padding:15px}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;border-radius:14px;max-width:820px;width:100%;max-height:90vh;overflow:auto;padding:17px}
+.modal h2{margin-top:0}
+.modal-preview{background:#fff;border:1px solid #dce7e1;border-radius:10px;padding:15px;overflow:auto}
+@media(max-width:650px){
+ .grid{grid-template-columns:1fr}
+ header h1{font-size:19px}
+ .panel{padding:13px}
+ .history-item{align-items:flex-start;flex-direction:column}
+}
+#printArea{display:none}
+@media print{
+ @page{size:A4;margin:12mm}
+ body *{visibility:hidden!important}
+ #printArea,#printArea *{visibility:visible!important}
+ #printArea{display:block!important;position:absolute;top:0;right:0;width:100%;font-family:Tahoma,sans-serif;color:#17251f;font-size:11px}
+ .print-head{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #126b55;padding-bottom:12px;margin-bottom:15px}
+ .print-head h1{font-size:20px;color:#126b55}
+ .print-logo{max-width:90px;max-height:70px;object-fit:contain}
+ .print-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+ .print-box{border:1px solid #ccd8d1;padding:9px}
+ #printArea table{width:100%;min-width:0;margin-top:12px}
+ #printArea th{background:#e8f0eb!important;print-color-adjust:exact}
+ #printArea th,#printArea td{padding:8px}
+ .print-totals{width:45%;margin:12px 0 0 auto}
+ .print-note{margin-top:20px;border-top:1px solid #ccd8d1;padding-top:10px}
+ .signatures{display:flex;justify-content:space-between;margin-top:55px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <h1>هگمتان پلاستیک الوند</h1>
+ <p>سامانه مدیریت کالا و صدور فاکتور فروش</p>
+</header>
+
+<main class="container">
+<nav class="tabs">
+ <button class="tab active" data-tab="invoice">صدور فاکتور</button>
+ <button class="tab" data-tab="products">دفترچه کالاها</button>
+ <button class="tab" data-tab="history">سوابق اسناد</button>
+ <button class="tab" data-tab="settings">تنظیمات و ساخت PWA</button>
+</nav>
+
+<!-- ================= صدور فاکتور ================= -->
+<section id="invoice">
+ <div class="panel">
+  <h2>مشخصات سند</h2>
+  <div class="grid">
+   <div class="field"><label>نوع سند</label>
+    <select id="docType"><option>فاکتور فروش</option><option>پیش‌فاکتور</option></select>
+   </div>
+   <div class="field"><label>شماره سند</label><input id="docNumber" placeholder="شماره فاکتور"></div>
+   <div class="field"><label>تاریخ</label><input id="docDate"></div>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h2>لوگو و مشخصات فروشگاه</h2>
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+   <div class="logo-preview" id="logoPreview">لوگو</div>
+   <div>
+    <label class="btn light" for="logoInput">انتخاب لوگوی فروشگاه</label>
+    <input id="logoInput" type="file" accept="image/*" class="hidden">
+    <button class="btn red small" id="removeLogo">حذف لوگو</button>
+   </div>
+  </div>
+  <div class="grid" style="margin-top:13px">
+   <div class="field"><label>شماره تماس</label><input id="shopPhone"></div>
+   <div class="field"><label>نشانی فروشگاه</label><input id="shopAddress"></div>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h2>مشخصات خریدار</h2>
+  <div class="grid">
+   <div class="field"><label>نام خریدار / شرکت</label><input id="buyerName"></div>
+   <div class="field"><label>شماره تماس</label><input id="buyerPhone"></div>
+   <div class="field"><label>کد ملی / شناسه ملی</label><input id="buyerCode"></div>
+   <div class="field"><label>نشانی خریدار</label><input id="buyerAddress"></div>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h2>ورود و انتخاب اقلام</h2>
+  <p class="muted">ابتدا کالاها را در دفترچه کالاها ثبت کنید؛ سپس از فهرست زیر انتخاب کنید. امکان نوشتن دستی شرح کالا نیز وجود دارد.</p>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>ردیف</th><th>شرح کالا</th><th>تعداد</th><th>فی</th><th>مبلغ</th><th>عملیات</th></tr></thead>
+    <tbody id="itemsBody"></tbody>
+   </table>
+  </div>
+  <div class="actions"><button class="btn" id="addRow">＋ افزودن ردیف جدید</button></div>
+  <div class="totals">
+   <div class="total-row"><span>جمع اقلام</span><strong id="subtotal">۰</strong></div>
+   <div class="total-row"><span>تخفیف</span><input id="discount" type="number" min="0" value="0"></div>
+   <div class="total-row"><span>هزینه حمل / سایر هزینه‌ها</span><input id="extraCost" type="number" min="0" value="0"></div>
+   <div class="total-row final"><span>مبلغ نهایی</span><strong id="grandTotal">۰</strong></div>
+  </div>
+  <p class="muted">مبالغ به ریال هستند.</p>
+ </div>
+
+ <div class="panel">
+  <h2>توضیحات و خروجی‌ها</h2>
+  <textarea id="notes" placeholder="توضیحات و شرایط پرداخت..."></textarea>
+  <div class="actions">
+   <button class="btn" id="saveDoc">💾 ذخیره سند</button>
+   <button class="btn gold" id="printDoc">🖨 چاپ / PDF</button>
+   <button class="btn gold" id="imageDoc">📷 خروجی عکس</button>
+   <button class="btn light" id="shareDoc">📤 اشتراک‌گذاری تصویر</button>
+   <button class="btn light" id="newDoc">سند جدید</button>
+  </div>
+  <p class="muted" id="draftHint"></p>
+ </div>
+</section>
+
+<!-- ================= دفترچه کالاها ================= -->
+<section id="products" class="hidden">
+ <div class="panel">
+  <h2>ثبت کالا در دفترچه کالاها</h2>
+  <p class="muted">اطلاعاتی که اینجا ذخیره می‌کنید، مستقل از فاکتورها باقی می‌ماند.</p>
+  <input id="productId" type="hidden">
+  <div class="grid">
+   <div class="field"><label>نام کالا</label><input id="productName" placeholder="مثلاً نایلون دسته‌دار"></div>
+   <div class="field"><label>کد کالا</label><input id="productCode" placeholder="کد اختیاری"></div>
+   <div class="field"><label>قیمت فروش (ریال)</label><input id="productPrice" type="number" min="0" placeholder="قیمت فروش"></div>
+  </div>
+  <div class="actions">
+   <button class="btn" id="saveProduct">ذخیره کالا در دفترچه</button>
+   <button class="btn light" id="cancelProduct">پاک کردن فرم</button>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>کالاهای ثبت‌شده</h2>
+  <input id="productSearch" placeholder="جست‌وجو بر اساس نام یا کد کالا">
+  <div id="productList" class="product-list"></div>
+ </div>
+</section>
+
+<!-- ================= سوابق ================= -->
+<section id="history" class="hidden">
+ <div class="panel">
+  <h2>سوابق فاکتورها و پیش‌فاکتورها</h2>
+  <input id="historySearch" placeholder="جستجو بر اساس نام خریدار یا شماره سند">
+  <div id="historyList" style="margin-top:12px"></div>
+ </div>
+</section>
+
+<!-- ================= تنظیمات ================= -->
+<section id="settings" class="hidden">
+ <div class="panel">
+  <h2>مشخصات پیش‌فرض فروشگاه</h2>
+  <p class="muted">این مقادیر به‌صورت خودکار در سندهای جدید وارد می‌شوند.</p>
+  <div class="grid">
+   <div class="field"><label>شماره تماس</label><input id="defShopPhone"></div>
+   <div class="field"><label>نشانی</label><input id="defShopAddress"></div>
+  </div>
+  <div class="actions"><button class="btn" id="saveShopDefaults">ذخیره پیش‌فرض</button></div>
+ </div>
+
+ <div class="panel">
+  <h2>ساخت آیکون اختصاصی اپلیکیشن</h2>
+  <p>تصویر موردنظر خود را انتخاب کنید. بهتر است عکس مربع و باکیفیت باشد. برنامه از تصویر شما آیکون‌های مخصوص PWA تولید می‌کند.</p>
+  <div class="field">
+   <label>انتخاب تصویر آیکون برنامه</label>
+   <input id="appIconInput" type="file" accept="image/*">
+  </div>
+  <div style="margin-top:15px">
+   <img id="appIconPreview" class="app-icon-preview hidden" alt="پیش‌نمایش آیکون">
+  </div>
+  <div class="actions">
+   <button class="btn" id="generateIcons">ساخت و دریافت آیکون‌های PWA</button>
+  </div>
+  <p class="muted">پس از دریافت دو تصویر، آن‌ها را در کنار سه فایل اصلی برنامه قرار دهید. نام فایل‌ها باید icon-192.png و icon-512.png باشد.</p>
+ </div>
+
+ <div class="panel">
+  <h2>نصب اپلیکیشن روی موبایل</h2>
+  <p>برای نصب، پوشه برنامه باید روی یک وب‌سرور امن HTTPS یا آدرس localhost اجرا شود. باز کردن مستقیم فایل HTML با file:// برای فعال شدن Service Worker کافی نیست.</p>
+  <div class="actions">
+   <button class="btn" id="installApp">نصب اپلیکیشن</button>
+  </div>
+  <p class="muted" id="installStatus">اگر مرورگر نصب را پشتیبانی کند، گزینه نصب فعال می‌شود.</p>
+ </div>
+
+ <div class="panel">
+  <h2>پشتیبان‌گیری از اطلاعات</h2>
+  <p class="muted">برای انتقال کالاها و اسناد به دستگاه دیگر، از اطلاعات خود نسخه پشتیبان بگیرید.</p>
+  <div class="actions">
+   <button class="btn" id="backup">دریافت فایل پشتیبان</button>
+   <label class="btn light" for="restoreInput">بازیابی فایل پشتیبان</label>
+   <input id="restoreInput" type="file" accept="application/json" class="hidden">
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>هگمتان پلاستیک الوند | سامانه صدور اسناد فروش</footer>
+<div id="printArea"></div>
+
+<!-- مودال پیش‌نمایش -->
+<div class="modal-backdrop" id="previewModal">
+  <div class="modal">
+    <h2>پیش‌نمایش</h2>
+    <div class="modal-preview" id="previewContent"></div>
+    <div class="actions">
+      <button class="btn" id="confirmPrint">تأیید و چاپ</button>
+      <button class="btn gold" id="confirmImage">تأیید و دریافت عکس</button>
+      <button class="btn light" id="cancelPreview">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<!-- html2canvas: اگر لوکال موجود باشد استفاده می‌شود، وگرنه CDN -->
+<script>
+(function loadHtml2Canvas(){
+  const local = document.createElement('script');
+  local.src = 'vendor/html2canvas.min.js';
+  local.onload = () => window.__h2cReady = true;
+  local.onerror = () => {
+    const cdn = document.createElement('script');
+    cdn.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+    cdn.onload = () => window.__h2cReady = true;
+    document.head.appendChild(cdn);
+  };
+  document.head.appendChild(local);
+})();
+</script>
+
+<script>
+/* ========== ابزارهای پایه ========== */
+const $ = id => document.getElementById(id);
+const read = (key, def) => { try { return JSON.parse(localStorage.getItem(key)) ?? def } catch { return def } };
+const write = (key, val) => localStorage.setItem(key, JSON.stringify(val));
+const number = v => Math.max(0, Number(v) || 0);
+const fmt = v => Math.round(v).toLocaleString('fa-IR');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => (crypto?.randomUUID?.() || 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8));
+
+/* ========== وضعیت برنامه ========== */
+let products = read('heg_products', []);
+let documents = read('heg_documents', []);
+let logo = localStorage.getItem('heg_logo') || '';
+let shopDefaults = read('heg_shop', { phone: '', address: '' });
+let editingDocId = null;
+let appIconFile = null;
+let deferredInstall = null;
+let draftTimer = null;
+
+/* ========== تاریخ امروز ========== */
+$('docDate').value = new Intl.DateTimeFormat('fa-IR').format(new Date());
+
+/* ========== تب‌ها ========== */
+function showTab(name) {
+  document.querySelectorAll('main section').forEach(x => x.classList.add('hidden'));
+  $(name).classList.remove('hidden');
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
+  if (name === 'products') renderProducts();
+  if (name === 'history') renderHistory();
+}
+document.querySelectorAll('.tab').forEach(x => x.onclick = () => showTab(x.dataset.tab));
+
+/* ========== انتخاب کالا ========== */
+function productOptions(selected = '') {
+  return '<option value="">انتخاب کالا از دفترچه...</option>' +
+    products.map(p =>
+      `<option value="${esc(p.id)}" ${p.id === selected ? 'selected' : ''}>${esc(p.name)}${p.code ? ' - ' + esc(p.code) : ''}</option>`
+    ).join('');
+}
+
+/* ========== ردیف‌های اقلام ========== */
+function addRow(item = {}) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td class="row-number"></td>
+    <td>
+      <select class="product-picker">${productOptions(item.productId || '')}</select>
+      <input class="desc" placeholder="شرح کالا را وارد کنید" value="${esc(item.description || '')}">
+    </td>
+    <td><input class="qty" type="number" min="0" step="any" value="${item.qty ?? 1}"></td>
+    <td><input class="price" type="number" min="0" value="${item.price ?? 0}"></td>
+    <td class="line-total money">۰</td>
+    <td><button class="btn red small delete-row">حذف</button></td>`;
+  $('itemsBody').appendChild(tr);
+  tr.querySelector('.product-picker').onchange = e => {
+    const p = products.find(x => x.id === e.target.value);
+    if (p) {
+      tr.querySelector('.desc').value = p.name;
+      tr.querySelector('.price').value = p.price;
+      calculate();
+    }
+  };
+  tr.querySelectorAll('.qty,.price,.desc').forEach(x => x.oninput = calculate);
+  tr.querySelector('.delete-row').onclick = () => { tr.remove(); renumber(); calculate(); };
+  renumber(); calculate();
+}
+function renumber() {
+  [...$('itemsBody').rows].forEach((r, i) => r.querySelector('.row-number').textContent = (i + 1).toLocaleString('fa-IR'));
+}
+function getItems() {
+  return [...$('itemsBody').rows].map(r => ({
+    productId: r.querySelector('.product-picker').value,
+    description: r.querySelector('.desc').value,
+    qty: number(r.querySelector('.qty').value),
+    price: number(r.querySelector('.price').value)
+  })).filter(x => x.description.trim() || x.price);
+}
+function calculate() {
+  let subtotal = 0;
+  [...$('itemsBody').rows].forEach(r => {
+    const amount = number(r.querySelector('.qty').value) * number(r.querySelector('.price').value);
+    subtotal += amount;
+    r.querySelector('.line-total').textContent = fmt(amount);
+  });
+  const discount = number($('discount').value);
+  const extra = number($('extraCost').value);
+  $('subtotal').textContent = fmt(subtotal);
+  $('grandTotal').textContent = fmt(Math.max(0, subtotal - discount + extra));
+}
+$('addRow').onclick = () => addRow();
+$('discount').oninput = calculate;
+$('extraCost').oninput = calculate;
+addRow();
+
+/* ========== دفترچه کالاها ========== */
+function clearProductForm() {
+  $('productId').value = '';
+  $('productName').value = '';
+  $('productCode').value = '';
+  $('productPrice').value = '';
+}
+$('cancelProduct').onclick = clearProductForm;
+
+$('saveProduct').onclick = () => {
+  const name = $('productName').value.trim();
+  const code = $('productCode').value.trim();
+  const price = number($('productPrice').value);
+  if (!name) { alert('لطفاً نام کالا را وارد کنید.'); $('productName').focus(); return; }
+  const id = $('productId').value;
+  if (id) {
+    const p = products.find(x => x.id === id);
+    if (p) Object.assign(p, { name, code, price });
+  } else {
+    products.push({ id: uid(), name, code, price });
+  }
+  write('heg_products', products);
+  clearProductForm();
+  renderProducts();
+  refreshPickers();
+  alert('کالا در دفترچه ذخیره شد.');
+};
+
+function renderProducts() {
+  const q = $('productSearch').value.trim().toLowerCase();
+  const found = products.filter(p => p.name.toLowerCase().includes(q) || (p.code || '').toLowerCase().includes(q));
+  $('productList').innerHTML = found.length ? found.map(p => `
+    <div class="product-card">
+      <div><strong>${esc(p.name)}</strong><small>کد: ${esc(p.code || '—')} | قیمت: ${fmt(p.price)} ریال</small></div>
+      <div class="actions" style="margin:0">
+        <button class="btn light small" data-edit="${p.id}">ویرایش</button>
+        <button class="btn red small" data-delete="${p.id}">حذف</button>
+      </div>
+    </div>`).join('') : '<div class="empty">هنوز کالایی ثبت نشده است.</div>';
+  $('productList').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
+    const p = products.find(x => x.id === b.dataset.edit); if (!p) return;
+    $('productId').value = p.id; $('productName').value = p.name;
+    $('productCode').value = p.code; $('productPrice').value = p.price;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  $('productList').querySelectorAll('[data-delete]').forEach(b => b.onclick = () => {
+    if (!confirm('کالا از دفترچه حذف شود؟')) return;
+    products = products.filter(p => p.id !== b.dataset.delete);
+    write('heg_products', products);
+    renderProducts();
+    refreshPickers();
+  });
+}
+$('productSearch').oninput = renderProducts;
+
+function refreshPickers() {
+  document.querySelectorAll('.product-picker').forEach(s => {
+    const old = s.value;
+    s.innerHTML = productOptions(old);
+    s.value = old;
+  });
+}
+
+/* ========== جمع‌آوری داده سند ========== */
+function collectDoc() {
+  const items = getItems();
+  const subtotal = items.reduce((s, x) => s + x.qty * x.price, 0);
+  const discount = number($('discount').value), extra = number($('extraCost').value);
+  return {
+    id: editingDocId || uid(),
+    type: $('docType').value,
+    number: $('docNumber').value.trim(),
+    date: $('docDate').value,
+    buyerName: $('buyerName').value,
+    buyerPhone: $('buyerPhone').value,
+    buyerCode: $('buyerCode').value,
+    buyerAddress: $('buyerAddress').value,
+    shopPhone: $('shopPhone').value,
+    shopAddress: $('shopAddress').value,
+    items,
+    discount, extra, subtotal,
+    total: Math.max(0, subtotal - discount + extra),
+    notes: $('notes').value
+  };
+}
+
+/* ========== اعتبارسنجی ========== */
+function validateDoc(d) {
+  if (!d.items.length) return 'حداقل یک قلم کالا وارد کنید.';
+  if (!d.buyerName.trim()) return 'نام خریدار را وارد کنید.';
+  if (!d.date.trim()) return 'تاریخ سند را وارد کنید.';
+  for (const it of d.items) {
+    if (!it.description.trim()) return 'شرح همه اقلام را وارد کنید.';
+    if (it.qty <= 0) return 'تعداد هر قلم باید بیشتر از صفر باشد.';
+  }
+  return null;
+}
+
+/* ========== ذخیره سند ========== */
+$('saveDoc').onclick = () => {
+  const d = collectDoc();
+  const err = validateDoc(d);
+  if (err) { alert(err); return; }
+  if (!d.number) d.number = String(documents.length + 1);
+  $('docNumber').value = d.number;
+  const i = documents.findIndex(x => x.id === d.id);
+  if (i >= 0) documents[i] = d; else documents.unshift(d);
+  write('heg_documents', documents);
+  editingDocId = d.id;
+  localStorage.removeItem('heg_draft');
+  updateDraftHint();
+  alert('سند با موفقیت ذخیره شد.');
+};
+
+/* ========== ذخیره خودکار پیش‌نویس ========== */
+function updateDraftHint() {
+  const draft = localStorage.getItem('heg_draft');
+  $('draftHint').textContent = draft ? '💾 پیش‌نویس ذخیره‌شده موجود است.' : '';
+}
+function saveDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => {
+    const d = collectDoc();
+    d.id = editingDocId;
+    try { localStorage.setItem('heg_draft', JSON.stringify(d)); } catch {}
+    updateDraftHint();
+  }, 800);
+}
+['docType','docNumber','docDate','buyerName','buyerPhone','buyerCode',
+ 'buyerAddress','shopPhone','shopAddress','discount','extraCost','notes']
+ .forEach(id => $(id)?.addEventListener('input', saveDraft));
+
+(function restoreDraft() {
+  try {
+    const draft = JSON.parse(localStorage.getItem('heg_draft') || 'null');
+    if (!draft) return;
+    if (!confirm('یک پیش‌نویس ذخیره‌نشده پیدا شد. بازیابی شود؟')) {
+      localStorage.removeItem('heg_draft');
+      updateDraftHint();
+      return;
+    }
+    editingDocId = draft.id || null;
+    $('docType').value = draft.type || 'فاکتور فروش';
+    $('docNumber').value = draft.number || '';
+    $('docDate').value = draft.date || $('docDate').value;
+    ['buyerName','buyerPhone','buyerCode','buyerAddress','shopPhone','shopAddress','notes']
+      .forEach(k => { if (draft[k] !== undefined) $(k).value = draft[k]; });
+    $('discount').value = draft.discount || 0;
+    $('extraCost').value = draft.extra || 0;
+    $('itemsBody').innerHTML = '';
+    (draft.items || []).forEach(addRow);
+    if (!draft.items?.length) addRow();
+    calculate();
+    updateDraftHint();
+  } catch {}
+})();
+
+/* ========== بارگذاری سند از تاریخچه ========== */
+function loadDoc(id) {
+  const d = documents.find(x => x.id === id); if (!d) return;
+  editingDocId = d.id;
+  $('docType').value = d.type;
+  $('docNumber').value = d.number;
+  $('docDate').value = d.date;
+  $('buyerName').value = d.buyerName || '';
+  $('buyerPhone').value = d.buyerPhone || '';
+  $('buyerCode').value = d.buyerCode || '';
+  $('buyerAddress').value = d.buyerAddress || '';
+  $('shopPhone').value = d.shopPhone || '';
+  $('shopAddress').value = d.shopAddress || '';
+  $('discount').value = d.discount || 0;
+  $('extraCost').value = d.extra || 0;
+  $('notes').value = d.notes || '';
+  $('itemsBody').innerHTML = '';
+  (d.items || []).forEach(addRow);
+  if (!d.items?.length) addRow();
+  calculate();
+  showTab('invoice');
+}
+
+/* ========== تاریخچه ========== */
+function renderHistory() {
+  const q = ($('historySearch')?.value || '').trim().toLowerCase();
+  const list = documents.filter(d =>
+    !q ||
+    (d.buyerName || '').toLowerCase().includes(q) ||
+    (d.number || '').toLowerCase().includes(q)
+  );
+  $('historyList').innerHTML = list.length ? list.map(d => `
+    <div class="history-item">
+      <div>
+        <strong>${esc(d.type)} شماره ${esc(d.number)}</strong>
+        <small>${esc(d.buyerName || 'بدون نام خریدار')} | ${esc(d.date || '')}</small>
+        <strong>${fmt(d.total)} ریال</strong>
+      </div>
+      <div class="actions" style="margin:0">
+        <button class="btn light small" data-load="${d.id}">باز کردن</button>
+        <button class="btn gold small" data-print="${d.id}">چاپ</button>
+        <button class="btn gold small" data-image="${d.id}">عکس</button>
+        <button class="btn red small" data-remove="${d.id}">حذف</button>
+      </div>
+    </div>`).join('') : '<div class="empty">سندی یافت نشد.</div>';
+
+  $('historyList').querySelectorAll('[data-load]').forEach(b => b.onclick = () => loadDoc(b.dataset.load));
+  $('historyList').querySelectorAll('[data-print]').forEach(b => b.onclick = () => {
+    loadDoc(b.dataset.print); printDoc();
+  });
+  $('historyList').querySelectorAll('[data-image]').forEach(b => b.onclick = () => {
+    loadDoc(b.dataset.image); imageDoc();
+  });
+  $('historyList').querySelectorAll('[data-remove]').forEach(b => b.onclick = () => {
+    if (!confirm('این سند حذف شود؟')) return;
+    documents = documents.filter(d => d.id !== b.dataset.remove);
+    write('heg_documents', documents);
+    renderHistory();
+  });
+}
+$('historySearch')?.addEventListener('input', renderHistory);
+
+/* ========== لوگو ========== */
+function setLogo(src) {
+  logo = src || '';
+  $('logoPreview').innerHTML = logo ? `<img src="${logo}" alt="لوگو">` : 'لوگو';
+}
+if (logo) setLogo(logo);
+
+$('logoInput').onchange = e => {
+  const file = e.target.files[0]; if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { alert('حجم لوگو باید کمتر از ۲ مگابایت باشد.'); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    try { localStorage.setItem('heg_logo', reader.result); setLogo(reader.result); }
+    catch { alert('تصویر بیش از حد بزرگ است.'); }
+  };
+  reader.readAsDataURL(file);
+};
+$('removeLogo').onclick = () => { localStorage.removeItem('heg_logo'); setLogo(''); };
+
+/* ========== ساخت HTML چاپ/عکس (مشترک) ========== */
+function buildPrintHTML(d, opts = {}) {
+  const rows = d.items.map((x, i) => `
+    <tr>
+      <td>${(i + 1).toLocaleString('fa-IR')}</td>
+      <td style="text-align:right">${esc(x.description)}</td>
+      <td>${fmt(x.qty)}</td>
+      <td>${fmt(x.price)}</td>
+      <td>${fmt(x.qty * x.price)}</td>
+    </tr>`).join('');
+
+  const logoHtml = logo
+    ? `<img src="${logo}" style="max-width:90px;max-height:70px;object-fit:contain">`
+    : '';
+
+  return `
+  <div style="font-family:Tahoma,sans-serif;direction:rtl;color:#17251f;font-size:11px;line-height:1.7">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #126b55;padding-bottom:12px;margin-bottom:15px">
+      <div>
+        <h1 style="font-size:20px;color:#126b55;margin:0 0 6px">هگمتان پلاستیک الوند</h1>
+        <strong>${esc(d.type)}</strong>
+      </div>
+      ${logoHtml}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">
+      <div style="border:1px solid #ccd8d1;padding:9px">
+        <strong>مشخصات سند</strong><br>
+        شماره: ${esc(d.number || '—')}<br>
+        تاریخ: ${esc(d.date || '—')}
+      </div>
+      <div style="border:1px solid #ccd8d1;padding:9px">
+        <strong>مشخصات خریدار</strong><br>
+        نام: ${esc(d.buyerName || '—')}<br>
+        تماس: ${esc(d.buyerPhone || '—')}<br>
+        شناسه: ${esc(d.buyerCode || '—')}<br>
+        نشانی: ${esc(d.buyerAddress || '—')}
+      </div>
+    </div>
+    <div style="border:1px solid #ccd8d1;padding:9px">
+      <strong>مشخصات فروشگاه</strong><br>
+      تماس: ${esc(d.shopPhone || '—')}<br>
+      نشانی: ${esc(d.shopAddress || '—')}
+    </div>
+    <table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:11px">
+      <thead>
+        <tr style="background:#e8f0eb">
+          <th style="border:1px solid #ccd8d1;padding:8px">ردیف</th>
+          <th style="border:1px solid #ccd8d1;padding:8px">شرح کالا</th>
+          <th style="border:1px solid #ccd8d1;padding:8px">تعداد</th>
+          <th style="border:1px solid #ccd8d1;padding:8px">فی</th>
+          <th style="border:1px solid #ccd8d1;padding:8px">مبلغ</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div style="width:45%;margin:12px 0 0 auto">
+      <div style="display:flex;justify-content:space-between;padding:7px 4px;border-bottom:1px solid #dce7e1"><span>جمع اقلام</span><strong>${fmt(d.subtotal)}</strong></div>
+      <div style="display:flex;justify-content:space-between;padding:7px 4px;border-bottom:1px solid #dce7e1"><span>تخفیف</span><strong>${fmt(d.discount)}</strong></div>
+      <div style="display:flex;justify-content:space-between;padding:7px 4px;border-bottom:1px solid #dce7e1"><span>هزینه حمل / سایر</span><strong>${fmt(d.extra)}</strong></div>
+      <div style="display:flex;justify-content:space-between;padding:11px 8px;background:#e9f3ee;border-radius:8px;font-weight:bold;color:#126b55;font-size:13px"><span>مبلغ نهایی</span><strong>${fmt(d.total)} ریال</strong></div>
+    </div>
+    ${d.notes ? `<div style="margin-top:20px;border-top:1px solid #ccd8d1;padding-top:10px"><strong>توضیحات:</strong><br>${esc(d.notes).replace(/\n/g, '<br>')}</div>` : ''}
+    <div style="display:flex;justify-content:space-between;margin-top:55px">
+      <span>مهر و امضای فروشنده</span>
+      <span>مهر و امضای خریدار</span>
+    </div>
+  </div>`;
+}
+
+/* ========== پیش‌نمایش ========== */
+let previewAction = null; // 'print' | 'image'
+function openPreview(action) {
+  const d = collectDoc();
+  const err = validateDoc(d);
+  if (err) { alert(err); return; }
+  previewAction = action;
+  $('previewContent').innerHTML = buildPrintHTML(d);
+  $('previewModal').classList.add('show');
+}
+$('cancelPreview').onclick = () => $('previewModal').classList.remove('show');
+$('previewModal').addEventListener('click', e => {
+  if (e.target === $('previewModal')) $('previewModal').classList.remove('show');
+});
+$('confirmPrint').onclick = () => {
+  $('previewModal').classList.remove('show');
+  doPrint();
+};
+$('confirmImage').onclick = () => {
+  $('previewModal').classList.remove('show');
+  doImage();
+};
+
+/* ========== چاپ ========== */
+function doPrint() {
+  const d = collectDoc();
+  if (!d.items.length) { alert('برای چاپ، ابتدا اقلام سند را وارد کنید.'); return; }
+  $('printArea').innerHTML = buildPrintHTML(d);
+  window.print();
+}
+function printDoc() { openPreview('print'); }
+$('printDoc').onclick = printDoc;
+
+/* ========== خروجی عکس ========== */
+async function waitH2C(timeout = 5000) {
+  const start = Date.now();
+  while (!window.html2canvas) {
+    if (Date.now() - start > timeout) throw new Error('کتابخانه html2canvas بارگذاری نشد.');
+    await new Promise(r => setTimeout(r, 100));
+  }
+}
+
+async function buildCanvas(d) {
+  await waitH2C();
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'position:fixed;right:-10000px;top:0;width:794px;padding:28px;background:#fff;font-family:Tahoma,sans-serif;direction:rtl';
+  wrap.innerHTML = buildPrintHTML(d);
+  document.body.appendChild(wrap);
+  try {
+    const canvas = await html2canvas(wrap, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      logging: false,
+      windowWidth: wrap.scrollWidth
+    });
+    return canvas;
+  } finally {
+    wrap.remove();
+  }
+}
+
+async function doImage() {
+  const d = collectDoc();
+  if (!d.items.length) { alert('ابتدا اقلام سند را وارد کنید.'); return; }
+  try {
+    const canvas = await buildCanvas(d);
+    const link = document.createElement('a');
+    link.download = `factor-${(d.number || Date.now()).toString().replace(/\s/g, '_')}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch (err) {
+    alert('خطا در ساخت تصویر: ' + err.message);
+  }
+}
+function imageDoc() { openPreview('image'); }
+$('imageDoc').onclick = imageDoc;
+
+/* ========== اشتراک‌گذاری تصویر ========== */
+$('shareDoc').onclick = async () => {
+  const d = collectDoc();
+  if (!d.items.length) { alert('ابتدا اقلام سند را وارد کنید.'); return; }
+  if (!navigator.share) { alert('مرورگر شما از اشتراک‌گذاری پشتیبانی نمی‌کند.'); return; }
+  try {
+    const canvas = await buildCanvas(d);
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+    const file = new File([blob], `factor-${(d.number || Date.now())}.png`, { type: 'image/png' });
+    await navigator.share({ title: `${d.type} شماره ${d.number}`, text: `فاکتور ${d.buyerName || ''}`, files: [file] });
+  } catch (e) {
+    if (e.name !== 'AbortError') alert('خطا در اشتراک‌گذاری: ' + e.message);
+  }
+};
+
+/* ========== سند جدید ========== */
+$('newDoc').onclick = () => {
+  if (!confirm('فرم جدید باز شود؟ تغییرات ذخیره‌نشده از بین می‌روند.')) return;
+  editingDocId = null;
+  $('docType').value = 'فاکتور فروش';
+  $('docNumber').value = '';
+  $('docDate').value = new Intl.DateTimeFormat('fa-IR').format(new Date());
+  ['buyerName','buyerPhone','buyerCode','buyerAddress','notes'].forEach(id => $(id).value = '');
+  $('discount').value = 0;
+  $('extraCost').value = 0;
+  $('itemsBody').innerHTML = '';
+  addRow();
+  applyShopDefaults();
+  localStorage.removeItem('heg_draft');
+  updateDraftHint();
+};
+
+/* ========== مشخصات پیش‌فرض فروشگاه ========== */
+function applyShopDefaults() {
+  const s = read('heg_shop', { phone: '', address: '' });
+  if (!$('shopPhone').value) $('shopPhone').value = s.phone || '';
+  if (!$('shopAddress').value) $('shopAddress').value = s.address || '';
+}
+$('defShopPhone').value = shopDefaults.phone || '';
+$('defShopAddress').value = shopDefaults.address || '';
+$('saveShopDefaults').onclick = () => {
+  const data = { phone: $('defShopPhone').value.trim(), address: $('defShopAddress').value.trim() };
+  write('heg_shop', data);
+  shopDefaults = data;
+  $('shopPhone').value = data.phone;
+  $('shopAddress').value = data.address;
+  alert('پیش‌فرض ذخیره شد.');
+};
+applyShopDefaults();
+
+/* ========== آیکون PWA ========== */
+$('appIconInput').onchange = e => {
+  const file = e.target.files[0]; if (!file) return;
+  if (!file.type.startsWith('image/')) { alert('لطفاً یک فایل تصویری انتخاب کنید.'); return; }
+  appIconFile = file;
+  const url = URL.createObjectURL(file);
+  $('appIconPreview').src = url;
+  $('appIconPreview').classList.remove('hidden');
+};
+function makeIcon(size) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(appIconFile);
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, size, size);
+      const scale = Math.min(size / img.width, size / img.height);
+      const w = img.width * scale, h = img.height * scale;
+      ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('خطا در ساخت تصویر')), 'image/png');
+    };
+    img.onerror = () => reject(new Error('تصویر قابل خواندن نیست'));
+    img.src = url;
+  });
+}
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+$('generateIcons').onclick = async () => {
+  if (!appIconFile) { alert('ابتدا تصویر آیکون را انتخاب کنید.'); return; }
+  try {
+    const a = await makeIcon(192); downloadBlob(a, 'icon-192.png');
+    const b = await makeIcon(512); downloadBlob(b, 'icon-512.png');
+    alert('آیکون‌ها ساخته شدند. هر دو فایل را در پوشه اصلی برنامه قرار دهید.');
+  } catch (e) { alert(e.message); }
+};
+
+/* ========== نصب PWA ========== */
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredInstall = e;
+  $('installStatus').textContent = 'برنامه آماده نصب است.';
+});
+$('installApp').onclick = async () => {
+  if (deferredInstall) {
+    deferredInstall.prompt();
+    await deferredInstall.userChoice;
+    deferredInstall = null;
+  } else {
+    alert('اگر دکمه نصب فعال نیست، برنامه را با HTTPS باز کنید و از منوی مرورگر گزینه Add to Home Screen یا Install را انتخاب کنید.');
+  }
+};
+
+/* ========== پشتیبان‌گیری ========== */
+$('backup').onclick = () => {
+  const data = { products, documents, logo, shopDefaults, version: 1 };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  downloadBlob(blob, `hegmataneh-backup-${Date.now()}.json`);
+};
+$('restoreInput').onchange = e => {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!Array.isArray(data.products) || !Array.isArray(data.documents)) throw new Error();
+      if (!confirm('اطلاعات فعلی با اطلاعات فایل پشتیبان جایگزین شود؟')) return;
+      products = data.products;
+      documents = data.documents;
+      write('heg_products', products);
+      write('heg_documents', documents);
+      if (data.logo) { logo = data.logo; localStorage.setItem('heg_logo', logo); setLogo(logo); }
+      if (data.shopDefaults) { shopDefaults = data.shopDefaults; write('heg_shop', shopDefaults); }
+      renderProducts(); renderHistory(); refreshPickers();
+      alert('اطلاعات بازیابی شد.');
+    } catch { alert('فایل پشتیبان معتبر نیست.'); }
+  };
+  reader.readAsText(file);
+};
+
+/* ========== Service Worker ========== */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.error));
+}
+</script>
+</body>
+</html>
